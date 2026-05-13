@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Log In</title>
+    <link rel="stylesheet" href="forms.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="hint-panel" aria-label="Learner hints">
+        <h2>Login Template Steps</h2>
+        <ol>
+          <li>
+            Reuse the same login validation rules from earlier lessons before
+            checking credentials.
+          </li>
+          <li>
+            Call <code>findUser(username)</code> after the form is already
+            valid.
+          </li>
+          <li>
+            If no user exists, show <code>User not found.</code> on the username
+            field.
+          </li>
+          <li>
+            If the password does not match, show
+            <code>Incorrect password.</code> on the password field.
+          </li>
+          <li>
+            If both match, call <code>saveSession(user)</code> and redirect to
+            <code>index.html</code>.
+          </li>
+        </ol>
+      </section>
+
+      <section class="card">
+        <h1>Log in</h1>
+
+        <form id="login-form" novalidate>
+          <div class="form-row" data-field="username">
+            <label class="field-label" for="username">Username</label>
+            <input
+              class="field-input"
+              id="username"
+              type="email"
+              placeholder="Enter email"
+            />
+            <span class="field-error"></span>
+          </div>
+
+          <div class="form-row" data-field="password">
+            <label class="field-label" for="password">Password</label>
+            <input
+              class="field-input"
+              id="password"
+              type="password"
+              placeholder="Enter password"
+            />
+            <span class="field-error"></span>
+          </div>
+
+          <button class="submit-btn" type="submit">Log in</button>
+        </form>
+
+        <p class="card-footer">
+          Don't have an account? <a href="signup.html">Sign up</a>
+        </p>
+      </section>
+    </main>
+
+    <script src="forms.js"></script>
+    <script src="store.js"></script>
+    <script>
+      /*
+    STEP 1:
+    Shared DOM and validation helpers now live in forms.js.
+    This page only needs the login-specific auth flow.
+  */
+
+      function getFormValues() {
+        // TODO:
+        // Use the shared forms.js helper to collect:
+        // - username
+        // - password
+        //
+        // Hint:
+        // return collectValues(['username', 'password']);
+        return collectValues(["username", "password"]);
+      }
+
+      /*
+    STEP 2:
+    Reuse the lesson validation helpers from forms.js.
+    Do not mix localStorage checks into the normal field validation pass.
+  */
+
+      function validateLoginForm(values) {
+        // TODO:
+        // Reuse the shared validation helper from forms.js for:
+        // - username
+        // - password
+        //
+        // Hint:
+        // return validateFields(['username', 'password'], values);
+        return validateFields(["username", "password"], values);
+      }
+
+      /*
+    STEP 3:
+    Authentication flow:
+    1. preventDefault()
+    2. read values
+    3. validate the form
+    4. call findUser(values.username)
+    5. show 'User not found.' if null
+    6. show 'Incorrect password.' if password mismatches
+    7. call saveSession(user) and redirect to home.html on success
+  */
+
+      function handleSubmit(event) {
+        // TODO:
+        // Implement the login flow in this exact order:
+        // 1. Call event.preventDefault().
+        // 2. Read form values with getFormValues().
+        // 3. Validate them with validateLoginForm(values).
+        //    If validation fails, stop here.
+        // 4. Look up the user with:
+        //      findUser(values.username)
+        // 5. If no user is found:
+        //      show 'User not found.' on the username field
+        //      using the shared state helper from forms.js.
+        //      Also clear any password error state if needed.
+        // 6. If the user exists but the password does not match:
+        //      show 'Incorrect password.' on the password field.
+        // 7. If username and password are correct:
+        //      call saveSession(user)
+        // 8. Redirect to home.html.
+        event.preventDefault();
+        const values = getFormValues();
+        const isValid = validateLoginForm(values);
+        if (!isValid) {
+          return;
+        }
+        const user = findUser(values.username);
+        if (!user) {
+          setFieldState("username", "User not found.", "fail");
+          setFieldState("password", "", "");
+          return;
+        }
+        if (user.password !== values.password) {
+          setFieldState("password", "Incorrect password.", "fail");
+          return;
+        }
+        saveSession(user);
+        window.location.href = "index.html";
+      }
+
+      /*
+    STEP 4:
+    Wire the submit handler after page load.
+    Optional extension:
+    if getSession() already exists, redirect straight to home.html.
+  */
+
+      window.addEventListener("load", function () {
+        // TODO:
+        // 1. Optional guard:
+        //    if a session already exists, redirect directly to home.html.
+        //    Shared helper to check:
+        //    getSession()
+        // 2. Optionally call the shared input-clear helper for:
+        //    - username
+        //    - password
+        // 3. Get the form by id 'login-form'.
+        // 4. Attach handleSubmit to the submit event.
+        //
+        // Hint:
+        // if (getSession()) {
+        //   window.location.href = 'home.html';
+        //   return;
+        // }
+        // attachClearOnInput(['username', 'password']);
+        // document.getElementById('login-form').addEventListener('submit', handleSubmit);
+        if (getSession()) {
+          window.location.href = "index.html";
+          return;
+        }
+        attachClearOnInput(["username", "password"]);
+        document
+          .getElementById("login-form")
+          .addEventListener("submit", handleSubmit);
+      });
+    </script>
+  </body>
+</html>
